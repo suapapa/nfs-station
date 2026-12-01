@@ -43,21 +43,33 @@
 
 ## 시작하기
 
-### 1. macOS 앱(`.app`)으로 실행
+### 1. Homebrew로 설치
+```sh
+brew tap suapapa/tools
+brew install --cask nfs-station
+```
+
+### 2. macOS 앱(`.app`)으로 실행
 빌드된 `release/NFS Station.app`을 응용 프로그램 폴더로 옮기거나 바로 실행할 수 있습니다.
 
 ```sh
 open "release/NFS Station.app"
 ```
 
-### 2. 소스에서 직접 실행 및 패키징
-Rust 툴체인(`cargo`)이 설치되어 있다면 아래 명령으로 실행하거나 `.app` 번들을 생성할 수 있습니다.
+### 3. 소스에서 직접 실행 및 패키징
+Rust 툴체인(`cargo`)이 설치되어 있다면 아래 명령으로 실행하거나 서명·공증된 `.app` / `.dmg` 패키지를 생성할 수 있습니다.
 
 ```sh
 # 개발 모드 실행
 cargo run
 
-# macOS .app 번들 및 배포용 ZIP 생성
+# 서명된 .app 및 .dmg 생성
+make package
+
+# 서명 + 공증(notarize) + 스테이플링 + .zip 생성 (~/Documents/apple-cert 활용)
+make release
+
+# 또는 기존 .app + .zip 스크립트 사용
 ./make_release.sh v0.5.0
 ```
 
