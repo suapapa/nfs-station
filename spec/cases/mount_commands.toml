@@ -1,0 +1,5 @@
+bin.name = "nfs-station"
+args = ["cmd", "mount", "--server-address", "192.168.219.146", "--server-path", "/srv/nfs/media", "--local-path", "~/mnt/media", "--nfs-version", "3", "--home", "/Users/alice", "--applescript"]
+status.code = 0
+fs.sandbox = true
+stdout = "do shell script \"mount -t nfs -o nfsvers=3,resvport,rw,nfc \\\"192.168.219.146:/srv/nfs/media\\\" \\\"/Users/alice/mnt/media\\\"\" with administrator privileges\n"

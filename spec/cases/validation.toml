@@ -1,0 +1,11 @@
+bin.name = "nfs-station"
+args = [
+  "validate",
+  "--candidate",
+  "{\"id\":\"2\",\"name\":\"NAS\",\"serverAddress\":\"10.0.0.1\",\"serverPath\":\"/srv\",\"localPath\":\"/nfs/nas\",\"nfsVersion\":4}",
+  "--existing",
+  "[{\"id\":\"1\",\"name\":\"NAS\",\"serverAddress\":\"10.0.0.2\",\"serverPath\":\"/srv\",\"localPath\":\"/nfs/other\",\"nfsVersion\":4}]"
+]
+status.code = 1
+fs.sandbox = true
+stderr = "a configuration with this name already exists\n"

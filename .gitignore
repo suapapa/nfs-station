@@ -1,0 +1,18 @@
+# Rust / Cargo build artifacts
+/target/
+**/*.rs.bk
+
+# macOS release bundle & OS files
+/release/
+.DS_Store
+*.log
+
+# Editors & IDEs
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Environment
+.env
+.env.*

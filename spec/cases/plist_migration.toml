@@ -1,0 +1,26 @@
+bin.name = "nfs-station"
+args = ["migrate-plist-json"]
+status.code = 0
+fs.sandbox = true
+stdin = """
+{
+  "flutter.mount_points": "[{\\"id\\":\\"1\\",\\"name\\":\\"NAS\\",\\"serverAddress\\":\\"10.0.0.1\\",\\"serverPath\\":\\"/srv\\",\\"localPath\\":\\"/nfs/nas\\",\\"nfsVersion\\":3}]",
+  "flutter.theme_mode": "dark"
+}
+"""
+stdout = """
+{
+  "mount_points": [
+    {
+      "id": "1",
+      "name": "NAS",
+      "serverAddress": "10.0.0.1",
+      "serverPath": "/srv",
+      "localPath": "/nfs/nas",
+      "nfsVersion": 3
+    }
+  ],
+  "theme_mode": "dark",
+  "locale": null
+}
+"""

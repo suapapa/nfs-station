@@ -1,0 +1,9 @@
+bin.name = "nfs-station"
+args = ["check-mount-output", "--local-path", "~/mnt/share", "--home", "/Users/alice"]
+status.code = 0
+fs.sandbox = true
+stdin = """
+/dev/disk3s1 on / (apfs, sealed, local, read-only)
+192.168.1.10:/srv/share on /Users/alice/mnt/share (nfs, nodev, nosuid)
+"""
+stdout = "mounted\n"

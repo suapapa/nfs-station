@@ -1,0 +1,5 @@
+bin.name = "nfs-station"
+args = ["l10n", "--locale", "ko", "--key", "addMountPoint"]
+status.code = 0
+fs.sandbox = true
+stdout = "마운트 포인트 추가\n"

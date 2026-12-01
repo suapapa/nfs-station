@@ -1,0 +1,24 @@
+bin.name = "nfs-station"
+args = ["yaml-to-json"]
+status.code = 0
+fs.sandbox = true
+stdin = """
+mount_points:
+  - name: "homin.lan - media"
+    server_address: "192.168.219.146"
+    server_path: "/srv/nfs/media"
+    local_path: "/nfs/media"
+    nfs_version: 3
+"""
+stdout = """
+[
+  {
+    "id": "import-1",
+    "name": "homin.lan - media",
+    "serverAddress": "192.168.219.146",
+    "serverPath": "/srv/nfs/media",
+    "localPath": "/nfs/media",
+    "nfsVersion": 3
+  }
+]
+"""

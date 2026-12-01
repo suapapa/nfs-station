@@ -1,0 +1,5 @@
+bin.name = "nfs-station"
+args = ["resolve-path", "~/mnt/nas", "--home", "/Users/alice"]
+status.code = 0
+fs.sandbox = true
+stdout = "/Users/alice/mnt/nas\n"

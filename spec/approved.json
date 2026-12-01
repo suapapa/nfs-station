@@ -1,0 +1,33 @@
+{
+  "schema": "rust-anything/spec-approved@1",
+  "cases": {
+    "l10n": {
+      "hash": "20f417c4f9866f6b217ccf1e51dc70667ba76c16befba33cbeb5f1227edb40b9",
+      "at": "2026-12-01T20:52:25Z"
+    },
+    "mount_commands": {
+      "hash": "b990c6b46b6585762e0233b408b4e33ef49291289703d22b8c235c1d5efa6512",
+      "at": "2026-12-01T20:52:25Z"
+    },
+    "mount_status": {
+      "hash": "acda0997ddf2b3052dc6f9a7887735dc10c7b45522dbfef9b341c9c9ed41c225",
+      "at": "2026-12-01T20:52:25Z"
+    },
+    "plist_migration": {
+      "hash": "8213c9a25a364e25bf3a1adb5c0df9cefa8a37cbd8074e84e732be4cecdfa3cd",
+      "at": "2026-12-01T20:52:25Z"
+    },
+    "resolve_path": {
+      "hash": "494523399a2c04c4fda05d8053b63378dc7c275c5fe471659978b2dab1221679",
+      "at": "2026-12-01T20:52:25Z"
+    },
+    "validation": {
+      "hash": "7e9190efc904123cf780a39fe2130678ab8630db706133ddaae0b020a4df5953",
+      "at": "2026-12-01T20:52:25Z"
+    },
+    "yaml_roundtrip": {
+      "hash": "ef203db83e3e0ad890cff8a8dbbbd6120d1ef95bfdfe7298a4f903d1bb3fff0a",
+      "at": "2026-12-01T20:52:25Z"
+    }
+  }
+}
