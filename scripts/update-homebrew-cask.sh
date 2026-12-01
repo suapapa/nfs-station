@@ -55,16 +55,14 @@ cask "nfs-station" do
 
   url "https://github.com/suapapa/nfs-station/releases/download/v#{version}/nfs-station-#{version}-#{arch}.dmg"
   name "NFS Station"
-  desc "Pure Rust + GPUI macOS desktop app for managing NFS mounts"
+  desc "Pure Rust + GPUI desktop app for managing NFS mounts"
   homepage "https://github.com/suapapa/nfs-station"
 
   depends_on macos: :ventura
 
   app "NFS Station.app"
 
-  zap trash: [
-    "~/Library/Application Support/nfs-station",
-  ]
+  zap trash: "~/Library/Application Support/nfs-station"
 end
 EOF
 else
@@ -78,7 +76,7 @@ cask "nfs-station" do
 
   url "https://github.com/suapapa/nfs-station/releases/download/v#{version}/nfs-station-#{version}-arm64.dmg"
   name "NFS Station"
-  desc "Pure Rust + GPUI macOS desktop app for managing NFS mounts"
+  desc "Pure Rust + GPUI desktop app for managing NFS mounts"
   homepage "https://github.com/suapapa/nfs-station"
 
   depends_on macos: :ventura
@@ -86,9 +84,7 @@ cask "nfs-station" do
 
   app "NFS Station.app"
 
-  zap trash: [
-    "~/Library/Application Support/nfs-station",
-  ]
+  zap trash: "~/Library/Application Support/nfs-station"
 end
 EOF
 fi
