@@ -95,6 +95,10 @@ fi
 
 git -C "$TAP_DIR" config user.name "github-actions[bot]"
 git -C "$TAP_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+if [ -n "${GH_TOKEN:-}" ]; then
+  git -C "$TAP_DIR" config credential.helper ""
+  git -C "$TAP_DIR" config --add credential.helper '!gh auth git-credential'
+fi
 git -C "$TAP_DIR" add Casks/nfs-station.rb
 
 if git -C "$TAP_DIR" diff --cached --quiet; then
