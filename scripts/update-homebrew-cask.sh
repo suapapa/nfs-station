@@ -5,8 +5,7 @@
 #   ./scripts/update-homebrew-cask.sh <version> <arm64-dmg> [x86_64-dmg]
 #
 # Requires:
-#   - gh authenticated with write access to suapapa/homebrew-tools
-#   - GH_TOKEN / HOMEBREW_TAP_GITHUB_TOKEN when running in CI
+#   - GH_TOKEN or HOMEBREW_TAP_GITHUB_TOKEN with write access to suapapa/homebrew-tools
 set -euo pipefail
 
 if [ "${1:-}" = "" ] || [ "${2:-}" = "" ]; then
@@ -17,6 +16,18 @@ fi
 VERSION="${1#v}"
 ARM_DMG="$2"
 INTEL_DMG="${3:-}"
+
+TAP_REPO="suapapa/homebrew-tools"
+
+if [ -n "${HOMEBREW_TAP_GITHUB_TOKEN:-}" ]; then
+  GH_TOKEN="$HOMEBREW_TAP_GITHUB_TOKEN"
+fi
+export GH_TOKEN="${GH_TOKEN:-}"
+
+if [ -z "$GH_TOKEN" ]; then
+  echo "GH_TOKEN or HOMEBREW_TAP_GITHUB_TOKEN is required to update ${TAP_REPO}" >&2
+  exit 1
+fi
 
 if [ ! -f "$ARM_DMG" ]; then
   echo "arm64 DMG not found: $ARM_DMG" >&2
@@ -38,7 +49,10 @@ cleanup() { rm -rf "$WORKDIR"; }
 trap cleanup EXIT
 
 TAP_DIR="$WORKDIR/homebrew-tools"
-gh repo clone suapapa/homebrew-tools "$TAP_DIR" -- --depth 1
+git clone --depth 1 \
+  "https://x-access-token:***" \
+  "$TAP_DIR"
+git -C "$TAP_DIR" remote set-url origin "https://github.com/${TAP_REPO}.git"
 mkdir -p "$TAP_DIR/Casks"
 
 if [ -n "$INTEL_SHA" ]; then
@@ -53,7 +67,7 @@ cask "nfs-station" do
   sha256 arm:   "${ARM_SHA}",
          intel: "${INTEL_SHA}"
 
-  url "https://github.com/suapapa/nfs-station/releases/download/v#{version}/nfs-station-#{version}-#{arch}.dmg"
+  url "https://github.com/suapapa/nfs-station/releases/download/v${VERSION}/nfs-station-${VERSION}-#{arch}.dmg"
   name "NFS Station"
   desc "Pure Rust + GPUI desktop app for managing NFS mounts"
   homepage "https://github.com/suapapa/nfs-station"
@@ -74,7 +88,7 @@ cask "nfs-station" do
   version "${VERSION}"
   sha256 "${ARM_SHA}"
 
-  url "https://github.com/suapapa/nfs-station/releases/download/v#{version}/nfs-station-#{version}-arm64.dmg"
+  url "https://github.com/suapapa/nfs-station/releases/download/v${VERSION}/nfs-station-${VERSION}-arm64.dmg"
   name "NFS Station"
   desc "Pure Rust + GPUI desktop app for managing NFS mounts"
   homepage "https://github.com/suapapa/nfs-station"
@@ -91,10 +105,7 @@ fi
 
 git -C "$TAP_DIR" config user.name "github-actions[bot]"
 git -C "$TAP_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-if [ -n "${GH_TOKEN:-}" ]; then
-  git -C "$TAP_DIR" config credential.helper ""
-  git -C "$TAP_DIR" config --add credential.helper '!gh auth git-credential'
-fi
+
 git -C "$TAP_DIR" add Casks/nfs-station.rb
 
 if git -C "$TAP_DIR" diff --cached --quiet; then
@@ -103,5 +114,7 @@ if git -C "$TAP_DIR" diff --cached --quiet; then
 fi
 
 git -C "$TAP_DIR" commit -m "Brew cask update for nfs-station version v${VERSION}"
-git -C "$TAP_DIR" push origin HEAD:main
-echo "Updated suapapa/homebrew-tools Casks/nfs-station.rb to v${VERSION}"
+git -C "$TAP_DIR" push \
+  "https://x-access-token:***" \
+  HEAD:main
+echo "Updated ${TAP_REPO} Casks/nfs-station.rb to v${VERSION}"
