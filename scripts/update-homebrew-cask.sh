@@ -50,7 +50,7 @@ trap cleanup EXIT
 
 TAP_DIR="$WORKDIR/homebrew-tools"
 git clone --depth 1 \
-  "https://x-access-token:***" \
+  "https://x-access-token:${GH_TOKEN}@github.com/${TAP_REPO}.git" \
   "$TAP_DIR"
 git -C "$TAP_DIR" remote set-url origin "https://github.com/${TAP_REPO}.git"
 mkdir -p "$TAP_DIR/Casks"
@@ -115,6 +115,6 @@ fi
 
 git -C "$TAP_DIR" commit -m "Brew cask update for nfs-station version v${VERSION}"
 git -C "$TAP_DIR" push \
-  "https://x-access-token:***" \
+  "https://x-access-token:${GH_TOKEN}@github.com/${TAP_REPO}.git" \
   HEAD:main
 echo "Updated ${TAP_REPO} Casks/nfs-station.rb to v${VERSION}"
