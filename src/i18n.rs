@@ -263,17 +263,17 @@ impl Strings {
 
     pub const fn import_config(self) -> &'static str {
         match self.locale {
-            Locale::En => "Import Config",
-            Locale::Ko => "설정 가져오기",
-            Locale::Pl => "Importuj konfigurację",
+            Locale::En => "Import Mount Points",
+            Locale::Ko => "마운트 포인트 가져오기",
+            Locale::Pl => "Importuj punkty montowania",
         }
     }
 
     pub const fn export_config(self) -> &'static str {
         match self.locale {
-            Locale::En => "Export Config",
-            Locale::Ko => "설정 내보내기",
-            Locale::Pl => "Eksportuj konfigurację",
+            Locale::En => "Export Mount Points",
+            Locale::Ko => "마운트 포인트 내보내기",
+            Locale::Pl => "Eksportuj punkty montowania",
         }
     }
 
@@ -327,25 +327,25 @@ impl Strings {
 
     pub const fn config_data(self) -> &'static str {
         match self.locale {
-            Locale::En => "Configuration Data",
-            Locale::Ko => "설정 데이터",
-            Locale::Pl => "Dane konfiguracji",
+            Locale::En => "Mount Points",
+            Locale::Ko => "마운트 포인트",
+            Locale::Pl => "Punkty montowania",
         }
     }
 
     pub const fn export_success(self) -> &'static str {
         match self.locale {
-            Locale::En => "Configuration exported successfully.",
-            Locale::Ko => "설정을 내보냈습니다.",
-            Locale::Pl => "Konfiguracja wyeksportowana pomyślnie.",
+            Locale::En => "Mount points exported successfully.",
+            Locale::Ko => "마운트 포인트를 내보냈습니다.",
+            Locale::Pl => "Punkty montowania wyeksportowano pomyślnie.",
         }
     }
 
     pub const fn import_success(self) -> &'static str {
         match self.locale {
-            Locale::En => "Configuration imported successfully.",
-            Locale::Ko => "설정을 가져왔습니다.",
-            Locale::Pl => "Konfiguracja zaimportowana pomyślnie.",
+            Locale::En => "Mount points imported successfully.",
+            Locale::Ko => "마운트 포인트를 가져왔습니다.",
+            Locale::Pl => "Punkty montowania zaimportowano pomyślnie.",
         }
     }
 
@@ -449,14 +449,6 @@ impl Strings {
         }
     }
 
-    pub fn sidebar_footer_summary(self, total: usize, active: usize) -> String {
-        match self.locale {
-            Locale::En => format!("{total} configured · {active} mounted"),
-            Locale::Ko => format!("{total}개 등록 · {active}개 마운트됨"),
-            Locale::Pl => format!("{total} skonfigurowano · {active} zamontowano"),
-        }
-    }
-
     pub const fn storage_capacity(self) -> &'static str {
         match self.locale {
             Locale::En => "Storage Capacity",
@@ -529,9 +521,9 @@ impl Strings {
 
     pub const fn empty_hint(self) -> &'static str {
         match self.locale {
-            Locale::En => "Add an NFS server share or import an existing YAML configuration.",
-            Locale::Ko => "새 NFS 서버 공유 경로를 추가하거나 YAML 설정을 가져오세요.",
-            Locale::Pl => "Dodaj udział NFS lub zaimportuj istniejącą konfigurację YAML.",
+            Locale::En => "Add an NFS server share or import existing mount points from YAML.",
+            Locale::Ko => "새 NFS 서버 공유 경로를 추가하거나 YAML로 마운트 포인트를 가져오세요.",
+            Locale::Pl => "Dodaj udział NFS lub zaimportuj punkty montowania z YAML.",
         }
     }
 

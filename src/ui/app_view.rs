@@ -238,11 +238,20 @@ impl NfsStationView {
         cx.notify();
     }
 
-    pub fn set_locale(&mut self, locale: Option<Locale>, cx: &mut Context<Self>) {
+    pub fn set_locale(
+        &mut self,
+        locale: Option<Locale>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.config.locale == locale {
             return;
         }
         self.config.locale = locale;
+        let placeholder = self.strings().search_placeholder();
+        self.search_input.update(cx, |input, cx| {
+            input.set_placeholder(placeholder, window, cx);
+        });
         self.save_config();
         cx.notify();
     }
@@ -358,15 +367,6 @@ impl NfsStationView {
         let s = self.strings();
         self.busy_ids.insert(id.clone());
         cx.notify();
-
-        window.push_notification(
-            Notification::info(if mp.is_mounted {
-                s.unmounting()
-            } else {
-                s.mounting()
-            }),
-            cx,
-        );
 
         let weak_window = window.window_handle();
         cx.spawn(async move |this, cx| {
@@ -843,12 +843,6 @@ impl NfsStationView {
         let filtered = self.filtered_indices();
         let is_filtered = !self.search_query.trim().is_empty();
         let total = self.config.mount_points.len();
-        let active = self
-            .config
-            .mount_points
-            .iter()
-            .filter(|m| m.is_mounted)
-            .count();
 
         let mut list_items: Vec<gpui_kit::AnyElement> = Vec::with_capacity(filtered.len() * 2 + 1);
         for (pos, idx) in filtered.iter().copied().enumerate() {
@@ -911,20 +905,6 @@ impl NfsStationView {
                     .children(list_items)
                     .into_any_element()
             })
-            .child(
-                h_flex()
-                    .w_full()
-                    .px_3()
-                    .py_2()
-                    .border_t_1()
-                    .border_color(cx.theme().border)
-                    .items_center()
-                    .justify_between()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(s.sidebar_footer_summary(total, active))
-                    .child(Kbd::label("↑↓")),
-            )
     }
 
     fn render_inspector(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -1000,7 +980,6 @@ impl NfsStationView {
         };
 
         let mp = mp.clone();
-        let is_busy = self.busy_ids.contains(&mp.id);
         let runtime = self.runtime_stats.get(&mp.id).cloned();
         let resolved = resolve_path(&mp.local_path, None);
         let shell_cmd = build_mount_command(&mp, &resolved);
@@ -1009,7 +988,6 @@ impl NfsStationView {
         let mp_for_export = mp.clone();
         let id_for_delete = mp.id.clone();
         let name_for_delete = mp.name.clone();
-        let id_for_toggle = mp.id.clone();
         let path_for_finder = mp.local_path.clone();
         let cmd_for_copy = shell_cmd.clone();
 
@@ -1080,13 +1058,6 @@ impl NfsStationView {
                                     .truncate()
                                     .text_color(cx.theme().foreground)
                                     .child(mp.name.clone()),
-                            )
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .truncate()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child(format!("{}:{}", mp.server_address, mp.server_path)),
                             ),
                     )
                     .child(
@@ -1146,117 +1117,28 @@ impl NfsStationView {
                             ),
                     ),
             )
-            .child(
-                h_flex()
-                    .w_full()
-                    .items_center()
-                    .gap_2p5()
-                    .child(
-                        Button::new(("toggle-mount-btn", idx))
-                            .with_variant(if mp.is_mounted {
-                                ButtonVariant::Secondary
-                            } else {
-                                ButtonVariant::Primary
-                            })
-                            .label(if mp.is_mounted {
-                                s.unmount()
-                            } else {
-                                s.mount()
-                            })
-                            .loading(is_busy)
-                            .disabled(is_busy)
-                            .cursor_pointer()
-                            .tooltip("⌘M")
-                            .on_click(cx.listener(move |this, _, window, cx| {
-                                this.toggle_mount(id_for_toggle.clone(), window, cx);
-                            })),
-                    )
-                    .child({
-                        let btn = Button::new(("finder-btn", idx))
-                            .outline()
-                            .icon(IconName::FolderOpen)
-                            .label(s.open_in_finder())
-                            .disabled(!mp.is_mounted)
-                            .tooltip("⌘O")
-                            .on_click(cx.listener(move |this, _, window, cx| {
-                                let s = this.strings();
-                                if let Err(err) = NfsService::open_in_finder(&path_for_finder) {
-                                    window.push_notification(
-                                        Notification::error(s.error(&err.to_string())),
-                                        cx,
-                                    );
-                                }
-                            }));
-                        if mp.is_mounted {
-                            btn.cursor_pointer()
-                        } else {
-                            btn
+            .child({
+                let btn = Button::new(("finder-btn", idx))
+                    .outline()
+                    .icon(IconName::FolderOpen)
+                    .label(s.open_in_finder())
+                    .disabled(!mp.is_mounted)
+                    .tooltip("⌘O")
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        let s = this.strings();
+                        if let Err(err) = NfsService::open_in_finder(&path_for_finder) {
+                            window.push_notification(
+                                Notification::error(s.error(&err.to_string())),
+                                cx,
+                            );
                         }
-                    }),
-            );
-
-        let flow_strip = h_flex()
-            .w_full()
-            .p_3p5()
-            .rounded(px(10.))
-            .border_1()
-            .border_color(cx.theme().border)
-            .bg(cx.theme().background)
-            .items_center()
-            .justify_between()
-            .gap_3()
-            .child(
-                v_flex()
-                    .flex_1()
-                    .min_w_0()
-                    .gap_0p5()
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(s.server_address()),
-                    )
-                    .child(
-                        div()
-                            .text_sm()
-                            .font_medium()
-                            .truncate()
-                            .child(format!("{}:{}", mp.server_address, mp.server_path)),
-                    ),
-            )
-            .child(
-                h_flex()
-                    .flex_shrink_0()
-                    .px_2()
-                    .py_1()
-                    .rounded(px(6.))
-                    .bg(cx.theme().secondary)
-                    .items_center()
-                    .gap_1()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(format!("NFSv{}", mp.nfs_version))
-                    .child(Icon::new(IconName::ArrowRight).xsmall()),
-            )
-            .child(
-                v_flex()
-                    .flex_1()
-                    .min_w_0()
-                    .gap_0p5()
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(s.local_path()),
-                    )
-                    .child(
-                        div()
-                            .text_sm()
-                            .font_medium()
-                            .truncate()
-                            .child(resolved.clone()),
-                    ),
-            );
+                    }));
+                if mp.is_mounted {
+                    btn.cursor_pointer()
+                } else {
+                    btn
+                }
+            });
 
         let storage_card = runtime.as_ref().and_then(|rt| rt.space_stats).map(|stats| {
             let used = format_bytes(stats.used_bytes);
@@ -1390,7 +1272,6 @@ impl NfsStationView {
             .p_5()
             .gap_4()
             .child(hero_card)
-            .child(flow_strip)
             .when_some(storage_card, |this, card| this.child(card))
             .child(details_card)
             .child(command_card)

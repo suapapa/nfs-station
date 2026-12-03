@@ -117,7 +117,7 @@ pub fn open_settings_dialog(
                                     _ => None,
                                 };
                                 let _ = view_for_locale.update(cx, |this, cx| {
-                                    this.set_locale(loc, cx);
+                                    this.set_locale(loc, window, cx);
                                 });
                                 window.refresh();
                             }),
