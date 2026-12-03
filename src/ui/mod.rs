@@ -117,9 +117,45 @@ pub fn bind_app_keys(cx: &mut App) {
     ]);
 }
 
+/// Open a fresh main application window.
+fn open_main_window(cx: &mut App) {
+    let window_bounds = Bounds::centered(None, size(px(920.), px(600.)), cx);
+    let options = WindowOptions {
+        window_bounds: Some(WindowBounds::Windowed(window_bounds)),
+        window_min_size: Some(size(px(700.), px(460.))),
+        ..TitleBar::window_options()
+    };
+
+    if let Err(err) = gpui_kit::open_window(options, cx, |window, cx| {
+        cx.new(|cx| NfsStationView::new(window, cx))
+    }) {
+        eprintln!("failed to open window: {err}");
+    }
+}
+
+/// Activate an existing window, or recreate the main window after the title-bar close button.
+///
+/// On macOS, closing the last window does not quit the process. Clicking the Dock icon
+/// (or reopening via Finder) triggers GPUI's application reopen callback.
+fn ensure_main_window(cx: &mut App) {
+    if let Some(handle) = cx.windows().first().copied() {
+        let _ = handle.update(cx, |_, window, _| {
+            window.activate_window();
+        });
+        cx.activate(true);
+        return;
+    }
+
+    open_main_window(cx);
+    cx.activate(true);
+}
+
 /// Launch the GPUI desktop application.
 pub fn run() {
     let app = gpui_kit::application().with_assets(gpui_kit::assets::AllAssets);
+
+    // Restore the UI when the user clicks the Dock icon after closing the window with ✕.
+    app.on_reopen(ensure_main_window);
 
     app.run(|cx: &mut App| {
         gpui_kit::init(cx);
@@ -137,19 +173,7 @@ pub fn run() {
             disabled: false,
         }]);
         cx.activate(true);
-
-        let window_bounds = Bounds::centered(None, size(px(920.), px(600.)), cx);
-        let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(window_bounds)),
-            window_min_size: Some(size(px(700.), px(460.))),
-            ..TitleBar::window_options()
-        };
-
-        if let Err(err) = gpui_kit::open_window(options, cx, |window, cx| {
-            cx.new(|cx| NfsStationView::new(window, cx))
-        }) {
-            eprintln!("failed to open window: {err}");
-        }
+        open_main_window(cx);
     });
 }
 
